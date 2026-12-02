@@ -1,0 +1,5 @@
+# sync-engine hashes these bytes (src/engine/SOURCE.json); keep them LF even with core.autocrlf on Windows.
+packages/tilawa-core/assets/** text=auto eol=lf
+packages/tilawa-core/src/engine/** text=auto eol=lf
+packages/tilawa-core/src/runtime/** text=auto eol=lf
+packages/tilawa-core/test/fixtures/** text=auto eol=lf

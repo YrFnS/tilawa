@@ -49,6 +49,7 @@ const web: Platform<WebTilawaOptions> = {
     ctx.progress("model", fetched.bytes.length, fetched.bytes.length, fetched.fromCache);
     ctx.progress("warmup", 0, 1, fetched.fromCache);
     const version = (ort.env as { versions?: { web?: string } }).versions?.web;
+    const wasmPaths = o.wasmPaths ?? (version ? `${ctx.assetBase}runtime/ort/${version}/` : undefined);
     const model = await loadWebModel({
       tier: ctx.tier,
       registry: ctx.registry,
@@ -57,7 +58,16 @@ const web: Platform<WebTilawaOptions> = {
       // so the warm-up always failed there and fell back to WASM anyway (#39).
       providers: o.providers ?? ["wasm"],
       threads: o.threads,
-      wasmPaths: o.wasmPaths ?? (version ? `${ctx.assetBase}runtime/ort/${version}/` : undefined),
+      wasmPaths,
+    }).catch((e: unknown) => {
+      if (o.wasmPaths || !wasmPaths) throw e;
+      // The default runtime path only exists for the onnxruntime-web versions the asset host mirrors.
+      const why = e instanceof Error ? e.message : String(e);
+      throw new Error(
+        `${why} (onnxruntime-web ${version} loads from ${wasmPaths}; if that version is not hosted, ` +
+          `install a version listed in ${ctx.assetBase}manifest.json or pass wasmPaths)`,
+        { cause: e },
+      );
     });
     ctx.progress("warmup", 1, 1, fetched.fromCache);
     const t = fetched.tier;

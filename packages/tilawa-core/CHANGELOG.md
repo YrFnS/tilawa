@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A clearer error when the ORT runtime isn't hosted.** The browser entry loads onnxruntime-web's `.wasm`/`.mjs` from `<assetBase>runtime/ort/<installed version>/`, and the asset host mirrors only some versions, so an app that installed a newer onnxruntime-web (a `^1.30.0` range resolves to 1.31.1) failed with onnxruntime's own message. The load error now names that path and points to `manifest.json` and `wasmPaths`.
+- **Windows checkouts pass the vendor check.** `.gitattributes` keeps the vendored and hashed files LF, so `core.autocrlf` no longer fails `vendors files unedited`.
+
 ## 2.0.2
 
 Engine re-vendored at `22ceb063`.
